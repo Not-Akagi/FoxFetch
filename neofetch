@@ -1558,6 +1558,21 @@ get_packages() {
                     /var/lib/foxos/roots/debian/var/lib/dpkg/status
             fi
             has xbps-query && tot xbps-query -l
+            # FoxOS: Count packages in the independent Void root.
+            if [[ -r /var/lib/foxos/roots/void/var/db/xbps/pkgdb-0.38.plist ]] &&
+               type -p python >/dev/null; then
+                manager=xbps
+                tot python -c '
+import plistlib
+
+with open("/var/lib/foxos/roots/void/var/db/xbps/pkgdb-0.38.plist", "rb") as f:
+    db = plistlib.load(f)
+
+for data in db.values():
+    if isinstance(data, dict) and data.get("state") == "installed":
+        print(data["pkgver"])
+'
+            fi
             has apk        && tot apk info
             has opkg       && tot opkg list-installed
             has pacman-g2  && tot pacman-g2 -Q
