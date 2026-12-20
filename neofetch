@@ -1601,6 +1601,13 @@ get_packages() {
             shopt -s nullglob
             has brew    && dir "$(brew --cellar)/* $(brew --caskroom)/*"
             has emerge  && dir "/var/db/pkg/*/*"
+            # FoxOS: Count packages in the independent Gentoo root.
+            if [[ -d /var/lib/foxos/roots/gentoo/var/db/pkg ]]; then
+                manager=emerge
+                tot find /var/lib/foxos/roots/gentoo/var/db/pkg \
+                    -mindepth 3 -maxdepth 3 \
+                    -type f -name CONTENTS
+            fi
             has Compile && dir "/Programs/*/"
             has eopkg   && dir "/var/lib/eopkg/package/*"
             has crew    && dir "${CREW_PREFIX:-/usr/local}/etc/crew/meta/*.filelist"
