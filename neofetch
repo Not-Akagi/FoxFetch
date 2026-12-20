@@ -1021,9 +1021,10 @@ get_distro() {
                     -f /etc/openwrt_release || \
                     -f /etc/lsb-release ]]; then
 
-                # Source the os-release file
-                for file in /etc/lsb-release /usr/lib/os-release \
-                            /etc/os-release  /etc/openwrt_release; do
+                # Prefer local OS metadata over vendor defaults.
+                    for file in /etc/os-release /usr/lib/os-release \
+                           /etc/lsb-release /etc/openwrt_release; do
+                    [[ -r "$file" ]] || continue
                     source "$file" && break
                 done
 
