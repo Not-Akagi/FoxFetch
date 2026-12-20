@@ -1608,7 +1608,18 @@ for data in db.values():
             else
                 has rpm && tot rpm -qa
             fi
-
+            # FoxOS: Count packages in the independent openSUSE root.
+            if [[ -r /var/lib/foxos/roots/opensuse/usr/lib/sysimage/rpm/Packages.db ]] &&
+               has rpm; then
+                manager=zypper
+                tot bash -o pipefail -c '
+                    rpm --root /var/lib/foxos/roots/opensuse \
+                        --dbpath /usr/lib/sysimage/rpm \
+                        --define "_db_backend ndb" \
+                        -qa --qf "%{NAME}\n" |
+                        grep -vx "gpg-pubkey"
+                '
+            fi
             # 'mine' conflicts with minesweeper games.
             [[ -f /etc/SDE-VERSION ]] &&
                 has mine && tot mine -q
