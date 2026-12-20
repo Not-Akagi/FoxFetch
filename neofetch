@@ -1573,8 +1573,17 @@ get_packages() {
             has pisi       && tot pisi li
             has pacstall   && tot pacstall -L
 
+            # FoxOS: Count packages in the independent Fedora root.
+            if [[ -d /var/lib/foxos/roots/fedora/usr/lib/sysimage/rpm ]] && has rpm; then
+                tot bash -o pipefail -c '
+                    rpm --root /var/lib/foxos/roots/fedora \
+                        --dbpath /usr/lib/sysimage/rpm \
+                        -qa --qf "%{NAME}\n" |
+                        grep -vx "gpg-pubkey"
+                '
+
             # Using the dnf package cache is much faster than rpm.
-            if has dnf && type -p sqlite3 >/dev/null && [[ -f /var/cache/dnf/packages.db ]]; then
+            elif has dnf && type -p sqlite3 >/dev/null && [[ -f /var/cache/dnf/packages.db ]]; then
                 pac "$(sqlite3 /var/cache/dnf/packages.db "SELECT count(pkg) FROM installed")"
             else
                 has rpm && tot rpm -qa
