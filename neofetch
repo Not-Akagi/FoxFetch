@@ -1656,6 +1656,29 @@ for data in db.values():
                 manager=nix-user    && tot nix-user-pkgs
                 manager=nix-default && tot nix-store -qR /nix/var/nix/profiles/default
             }
+            # FoxOS: Count packages in the independent Nix profile.
+            local nix_root="/var/lib/foxos/roots/nix"
+            local nix_profile="$nix_root/home/fox/.local/state/nix/profiles"
+            local nix_generation nix_environment nix_manifest
+
+            if [[ -L "$nix_profile/profile" ]]; then
+                nix_generation=$(readlink "$nix_profile/profile")
+
+                if [[ $nix_generation =~ ^profile-[0-9]+-link$ ]]; then
+                    nix_environment=$(readlink "$nix_profile/$nix_generation")
+
+                    if [[ $nix_environment == /nix/store/*-user-environment ]]; then
+                        nix_manifest=$(readlink "$nix_root$nix_environment/manifest.nix")
+
+                        if [[ $nix_manifest == /nix/store/*-env-manifest.nix &&
+                              -r "$nix_root$nix_manifest" ]]; then
+                            manager=nix
+                            tot grep -oF 'type = "derivation";' \
+                                "$nix_root$nix_manifest"
+                        fi
+                    fi
+                fi
+            fi
 
             # pkginfo is also the name of a python package manager which is painfully slow.
             # TODO: Fix this somehow.
