@@ -1551,6 +1551,12 @@ get_packages() {
             has cpt-list   && tot cpt-list
             has pacman-key && tot pacman -Qq --color never
             has dpkg       && tot dpkg-query -f '.\n' -W
+            # FoxOS: Count packages in the independent Debian root.
+            if [[ -r /var/lib/foxos/roots/debian/var/lib/dpkg/status ]]; then
+                manager=dpkg
+                tot grep '^Status: install ok installed$' \
+                    /var/lib/foxos/roots/debian/var/lib/dpkg/status
+            fi
             has xbps-query && tot xbps-query -l
             has apk        && tot apk info
             has opkg       && tot opkg list-installed
