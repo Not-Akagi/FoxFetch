@@ -1690,6 +1690,14 @@ for data in db.values():
                     fi
                 fi
             fi
+            # FoxOS: Count packages in the independent Slackware root.
+            if [[ -d /var/lib/foxos/roots/slackware/var/lib/pkgtools/packages ]]; then
+                manager=pkgtools
+                tot find /var/lib/foxos/roots/slackware/var/lib/pkgtools/packages \
+                    -maxdepth 1 -type f
+            fi
+
+
 
             # pkginfo is also the name of a python package manager which is painfully slow.
             # TODO: Fix this somehow.
