@@ -1574,6 +1574,11 @@ for data in db.values():
 '
             fi
             has apk        && tot apk info
+            # FoxOS: Count packages in the independent Alpine root.
+            if [[ -r /var/lib/foxos/roots/alpine/lib/apk/db/installed ]]; then
+                manager=apk
+                tot grep '^P:' /var/lib/foxos/roots/alpine/lib/apk/db/installed
+            fi
             has opkg       && tot opkg list-installed
             has pacman-g2  && tot pacman-g2 -Q
             has lvu        && tot lvu installed
